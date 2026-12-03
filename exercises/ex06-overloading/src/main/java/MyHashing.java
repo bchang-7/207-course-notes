@@ -38,8 +38,9 @@ public class MyHashing {
    * @return the seed value from before this call
    */
   public int hash(int value) {
-    // TODO
-    return 0;
+    int previous = seed;
+    seed = value;
+    return previous;
   }
 
   /**
@@ -53,8 +54,7 @@ public class MyHashing {
   public int hash(char value) {
     int previous = seed;
     seed = value;
-    return previous;
-    return 0;
+    return (previous + value) % MODULO;
   }
 
   /**
@@ -66,9 +66,10 @@ public class MyHashing {
    * @return the sum of the characters' numeric codes
    */
   public static int hash(String value) {
-    int previous = seed;
-    seed = value;
-    return (previous + value) % MODULO;
-    return 0;
+    int sum = 0;
+    for (char c : value.toCharArray()) {
+      sum += c;
+    }
+    return sum;
   }
 }

@@ -169,9 +169,8 @@ public class NumberTriangle {
     // of the "APIs, JSON, and Files" chapter.
     BufferedReader br = Files.newBufferedReader(Path.of(fname));
 
-    // TODO: define any variables that you want to use to keep track of things
-    //       between iterations of the loop below (for example, the row of
-    //       NumberTriangle objects that you built on the previous iteration).
+    // The row of NumberTriangle objects built on the previous iteration.
+    NumberTriangle[] previousRow = null;
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
@@ -179,14 +178,21 @@ public class NumberTriangle {
     String line = br.readLine();
     while (line != null) {
 
-      // Remove this line when you are done; it is here so that the starter code
-      // prints the contents of the file when you run it.
-      System.out.println(line);
+      String[] numbers = line.split(" ");
+      NumberTriangle[] currentRow = new NumberTriangle[numbers.length];
+      for (int i = 0; i < numbers.length; i++) {
+        currentRow[i] = new NumberTriangle(Integer.parseInt(numbers[i]));
+      }
 
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
+      if (previousRow == null) {
+        top = currentRow[0];
+      } else {
+        for (int i = 0; i < previousRow.length; i++) {
+          previousRow[i].setLeft(currentRow[i]);
+          previousRow[i].setRight(currentRow[i + 1]);
+        }
+      }
+      previousRow = currentRow;
 
       // read the next line
       line = br.readLine();

@@ -18,11 +18,12 @@ public class Temperature {
   private final double celsius;
 
   /**
-   * Creates a Temperature from a value in degrees Celsius.
+   * Creates a Temperature from a value in degrees Celsius. Private so that callers
+   * must use {@link #fromCelsius(double)} or {@link #fromFahrenheit(double)}.
    *
    * @param celsius the temperature in degrees Celsius
    */
-  public Temperature(double celsius) {
+  private Temperature(double celsius) {
     this.celsius = celsius;
   }
 

@@ -56,17 +56,8 @@ public class OrderSummary {
    * @return the formatted summary, with lines separated by {@code \n}
    */
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
-    // TODO (Split Loop, 13.5): this single loop does two unrelated jobs —
-    //      accumulating the subtotal and counting premium items. Split it into
-    //      two loops, then consider Extract Method (13.2) on each one.
-    double subtotal = 0.0;
-    int premiumCount = 0;
-    for (int i = 0; i < itemPrices.length; i++) {
-      subtotal += itemPrices[i];
-      if (itemPrices[i] >= 100.0) {
-        premiumCount++;
-      }
-    }
+    double subtotal = calculateSubtotal(itemPrices);
+    int premiumCount = countPremiumItems(itemPrices);
 
     // TODO: replace the magic numbers below with named constants.
     double discount = 0.0;
@@ -93,5 +84,36 @@ public class OrderSummary {
     report.append(String.format(Locale.US, "Tax: $%.2f\n", tax));
     report.append(String.format(Locale.US, "Total: $%.2f", total));
     return report.toString();
+  }
+
+
+  /**
+   * Returns the sum of all item prices.
+   *
+   * @param itemPrices the price of each item
+   * @return the order subtotal, before any discount or tax
+   */
+  private static double calculateSubtotal(double[] itemPrices) {
+    double subtotal = 0.0;
+    for (double price : itemPrices) {
+      subtotal += price;
+    }
+    return subtotal;
+  }
+
+  /**
+   * Returns how many items cost $100 or more.
+   *
+   * @param itemPrices the price of each item
+   * @return the number of premium items
+   */
+  private static int countPremiumItems(double[] itemPrices) {
+    int premiumCount = 0;
+    for (double price : itemPrices) {
+      if (price >= 100.0) {
+        premiumCount++;
+      }
+    }
+    return premiumCount;
   }
 }

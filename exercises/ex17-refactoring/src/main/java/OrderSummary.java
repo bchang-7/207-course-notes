@@ -43,6 +43,19 @@ import java.util.Locale;
  */
 public class OrderSummary {
 
+
+  /** An order whose subtotal is strictly above this amount gets a discount. */
+  private static final double DISCOUNT_THRESHOLD = 200.0;
+
+  /** The fraction of the subtotal taken off when the discount applies. */
+  private static final double DISCOUNT_RATE = 0.10;
+
+  /** The sales tax rate, charged on the discounted amount. */
+  private static final double TAX_RATE = 0.13;
+
+  /** An item priced at or above this amount counts as a premium item. */
+  private static final double PREMIUM_PRICE = 100.0;
+
   /**
    * Builds a human-readable, multi-line summary of an order.
    *
@@ -59,13 +72,12 @@ public class OrderSummary {
     double subtotal = calculateSubtotal(itemPrices);
     int premiumCount = countPremiumItems(itemPrices);
 
-    // TODO: replace the magic numbers below with named constants.
     double discount = 0.0;
-    if (subtotal > 200.0) {
-      discount = subtotal * 0.10;
+    if (subtotal > DISCOUNT_THRESHOLD) {
+      discount = subtotal * DISCOUNT_RATE;
     }
     double taxable = subtotal - discount;
-    double tax = taxable * 0.13;
+    double tax = taxable * TAX_RATE;
     double total = taxable + tax;
 
     // TODO (Extract Method, 13.2): everything from here down is one job —
@@ -102,7 +114,7 @@ public class OrderSummary {
   }
 
   /**
-   * Returns how many items cost $100 or more.
+   * Returns how many items cost at least {@link #PREMIUM_PRICE}.
    *
    * @param itemPrices the price of each item
    * @return the number of premium items
@@ -110,7 +122,7 @@ public class OrderSummary {
   private static int countPremiumItems(double[] itemPrices) {
     int premiumCount = 0;
     for (double price : itemPrices) {
-      if (price >= 100.0) {
+      if (price >= PREMIUM_PRICE) {
         premiumCount++;
       }
     }

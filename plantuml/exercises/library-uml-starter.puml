@@ -27,19 +27,103 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Design decisions:
+' - Reference-only items cannot be borrowed, so borrow/hold behaviour lives in a
+'   BorrowableItem subclass rather than in Item. ReferenceItem simply has none.
+' - Books and DVDs differ only in how long they can be borrowed, so the loan
+'   period is a FIELD of BorrowableItem. Book and DVD stay as small subclasses
+'   that only pass their period (21 / 7 days) to the superclass constructor.
+' - Member and Librarian are both people the library knows about, but the spec
+'   gives them no shared attributes beyond a name, so Person is deliberately thin.
+'   The spec doesn't say whether librarians log in or borrow; we assume not.
+' - A Hold is remembered by the item it is placed on (the item still exists and
+'   is easy to find when it is returned), and points back to the member.
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - currentLoan : Loan
+  - holds : List<Hold>
+  + isOnLoan() : boolean
+  + checkOut(member : Member) : Loan
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem {
+}
+
+class Catalogue {
+  - items : Map<String, Item>
+  + addItem(item : Item) : void
+  + find(catalogueNumber : String) : Item
+}
+
+abstract class Person {
+  - name : String
+  + getName() : String
+}
+
+class Member {
+  - memberNumber : String
+  - lateFees : double
+  + logIn(memberNumber : String) : boolean
+  + borrow(item : BorrowableItem) : Loan
+  + placeHold(item : BorrowableItem) : Hold
+  + clearLateFees() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Loan {
+  - dueDate : LocalDate
+  + isOverdue(today : LocalDate) : boolean
+}
+
+class Hold {
+  - placedOn : LocalDate
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+Person <|-- Member
+Person <|-- Librarian
+
+Catalogue o-- "*" Item : contains
+BorrowableItem --> "0..1" Loan : currentLoan
+BorrowableItem --> "*" Hold : holds
+Loan --> "1" Member : borrower
+Hold --> "1" Member : placedBy
+Librarian ..> Catalogue : adds items to
+Librarian ..> Member : waives fee of
+
+' Question 2 (scenario walk-through: a member places a hold on an item on loan):
+'   1. Member.placeHold(item) asks the BorrowableItem to record a hold.
+'   2. BorrowableItem.placeHold(member) checks isOnLoan() (it knows its
+'      currentLoan), creates a Hold referring to the member, and adds it to holds.
+'   3. When the item is returned, BorrowableItem.returnItem() can see the first
+'      Hold and notify that member.
+'   Walking this through added currentLoan, holds, isOnLoan and returnItem.
+'
+' Who should know whether an item is on loan?
+'   - BorrowableItem (chosen): the answer is right there when you hold the item,
+'     and reference items can't be asked at all. Trade-off: each item now stores
+'     loan state, and "all loans for a member" needs a search over items.
+'   - A central LoanRegistry / Library object mapping items to loans: one place to
+'     query loans by member or item. Trade-off: every question about an item now
+'     goes through another class, and that class risks becoming a god object.
 
 @enduml
